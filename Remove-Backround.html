@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Text-to-Image Generator</title>
+<style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { margin: 10px 0; padding: 8px; font-size: 16px; }
+    img { max-width: 500px; margin-top: 20px; border: 1px solid #ccc; display: block; }
+</style>
+</head>
+<body>
+
+<h2>Text-to-Image Generator</h2>
+
+<input type="text" id="prompt" placeholder="Type your prompt here" style="width: 300px;">
+<br>
+<button onclick="generateImage()">Create Image</button>
+
+<br><br>
+<img id="result" alt="Generated Image">
+<br>
+<button id="downloadBtn" onclick="downloadImage()" style="display:none;">Download Image</button>
+
+<script>
+let currentImageURL = ""; // Store generated image URL
+
+async function generateImage() {
+    const prompt = document.getElementById("prompt").value;
+    if (!prompt) return alert("Please enter a prompt");
+
+    // ===========================
+    // ✅ यहां अपनी API URL डालो
+    const apiURL = "https://api.openai.com/v1/images/generations";
+    // ✅ यहां अपनी API Key डालो
+    const apiKey = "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";
+    // ===========================
+
+    try {
+        const response = await fetch(apiURL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({ prompt: prompt })
+        });
+
+        const data = await response.json();
+        // मान लो API JSON में image URL देती है
+        const imgUrl = data.image_url;  
+
+        document.getElementById("result").src = imgUrl;
+        currentImageURL = imgUrl;
+
+        // Download button दिखाओ
+        document.getElementById("downloadBtn").style.display = "inline-block";
+
+    } catch (err) {
+        console.error("Error generating image:", err);
+        alert("Error generating image. Check API URL and Key.");
+    }
+}
+
+// Download function
+function downloadImage() {
+    if (!currentImageURL) return;
+    const a = document.createElement("a");
+    a.href = currentImageURL;
+    a.download = "generated_image.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+</script>
+
+</body>
+</html>
